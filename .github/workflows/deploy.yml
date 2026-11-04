@@ -1,0 +1,56 @@
+name: Deploy Services node
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: homelab-core-services
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, Linux, X64, homelab-services]
+    environment: services
+    timeout-minutes: 45
+    env:
+      DEPLOY_DIR: /opt/homelab-core
+      ENV_FILE: /etc/homelab-core/.env
+      BACKSTAGE_IMAGE_TAG: ${{ github.sha }}
+    steps:
+      - name: Check out the triggering revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Validate, build, and deploy
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "$ENV_FILE"
+          test -d "$DEPLOY_DIR"
+          docker compose version
+          exec 9>"$DEPLOY_DIR/.deploy.lock"
+          flock -w 600 9
+          compose=(docker compose --project-name homelab-core --env-file "$ENV_FILE")
+          "${compose[@]}" -f "$GITHUB_WORKSPACE/docker-compose.yml" config --quiet
+          if grep -q 'REPLACE_WITH_' "$ENV_FILE" "$GITHUB_WORKSPACE/catalog-info.yaml"; then
+            echo "::error::Replace environment and catalog placeholders before deploying."
+            exit 1
+          fi
+          "${compose[@]}" -f "$GITHUB_WORKSPACE/docker-compose.yml" build backstage
+          "${compose[@]}" -f "$GITHUB_WORKSPACE/docker-compose.yml" pull postgres
+          # Keep bind mounts independent of Actions checkout cleanup.
+          rsync -a --exclude='.git/' --exclude='node_modules/' --exclude='dist/' \
+            --exclude='dist-types/' --exclude='.env' --exclude='.env.*' \
+            --exclude='.yarn/cache/' --exclude='.yarn/install-state.gz' \
+            "$GITHUB_WORKSPACE/" "$DEPLOY_DIR/"
+          cd "$DEPLOY_DIR"
+          "${compose[@]}" up -d --remove-orphans --no-build --wait --wait-timeout 240
+          printf '%s\n' "$BACKSTAGE_IMAGE_TAG" > .deployed-revision
+          "${compose[@]}" ps

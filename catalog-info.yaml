@@ -1,0 +1,47 @@
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: homelab-core
+  description: Core services on the bare-metal Services node
+spec:
+  owner: group:default/homelab-admins
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: backstage
+  description: Homelab developer portal deployed with Docker Compose
+spec:
+  type: website
+  lifecycle: production
+  owner: group:default/homelab-admins
+  system: homelab-core
+  dependsOn:
+    - resource:default/backstage-postgres
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: backstage-postgres
+  description: Dedicated PostgreSQL database for Backstage
+spec:
+  type: database
+  owner: group:default/homelab-admins
+  system: homelab-core
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: homelab-admins
+spec:
+  type: team
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: replace-with-github-login
+  annotations:
+    github.com/user-id: "REPLACE_WITH_NUMERIC_GITHUB_USER_ID"
+spec:
+  memberOf: [homelab-admins]

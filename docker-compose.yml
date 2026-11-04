@@ -1,0 +1,96 @@
+name: homelab-core
+
+x-logging: &logging
+  driver: local
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in the host .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in the host .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the host .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - database
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    mem_limit: 768m
+    cpus: 1.0
+    shm_size: 128m
+    logging: *logging
+
+  backstage:
+    image: homelab-core-backstage:${BACKSTAGE_IMAGE_TAG:-local}
+    build:
+      context: ./services/backstage
+      dockerfile: Dockerfile
+    init: true
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      BACKSTAGE_BASE_URL: ${BACKSTAGE_BASE_URL:?Set BACKSTAGE_BASE_URL in the host .env}
+      BACKSTAGE_BACKEND_URL: ${BACKSTAGE_BACKEND_URL:?Set BACKSTAGE_BACKEND_URL in the host .env}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in the host .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in the host .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the host .env}
+      AUTH_SESSION_SECRET: ${AUTH_SESSION_SECRET:?Set AUTH_SESSION_SECRET in the host .env}
+      AUTH_GITHUB_CLIENT_ID: ${AUTH_GITHUB_CLIENT_ID:?Set AUTH_GITHUB_CLIENT_ID in the host .env}
+      AUTH_GITHUB_CLIENT_SECRET: ${AUTH_GITHUB_CLIENT_SECRET:?Set AUTH_GITHUB_CLIENT_SECRET in the host .env}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:?Set GITHUB_TOKEN in the host .env}
+      CATALOG_FILE: /app/catalog-info.yaml
+    ports:
+      - "${SERVICES_BIND_IP:?Set SERVICES_BIND_IP to a trusted host address}:${BACKSTAGE_PORT:-7007}:7007"
+    volumes:
+      - type: bind
+        source: ./catalog-info.yaml
+        target: /app/catalog-info.yaml
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      - database
+      - outbound
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "require('http').get('http://127.0.0.1:7007/.backstage/health/v1/readiness', r => { r.resume(); process.exit(r.statusCode === 200 ? 0 : 1); }).on('error', () => process.exit(1));"
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 2g
+    cpus: 2.0
+    stop_grace_period: 30s
+    logging: *logging
+
+networks:
+  database:
+    internal: true
+  outbound:
+
+volumes:
+  postgres-data:
