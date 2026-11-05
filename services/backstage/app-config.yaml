@@ -47,7 +47,8 @@ auth:
         clientSecret: ${AUTH_GITHUB_CLIENT_SECRET}
         signIn:
           resolvers:
-            - resolver: userIdMatchingUserEntityAnnotation
+            # Matches GitHub login directly to the ingested User entity name or github.com/user-login annotation
+            - resolver: usernameMatchingUserEntityName
 
 integrations:
   github:
@@ -55,11 +56,21 @@ integrations:
       token: ${GITHUB_TOKEN}
 
 catalog:
+  providers:
+    githubOrg:
+      default:
+        id: production
+        orgUrl: https://github.com/mountain-forge-studio
+        schedule:
+          frequency: { minutes: 60 }
+          timeout: { minutes: 15 }
+          initialDelay: { seconds: 15 }
   import:
     entityFilename: catalog-info.yaml
     pullRequestBranchName: backstage-integration
   rules:
-    - allow: [Component, System, API, Resource, Location]
+    # Allow User and Group globally so githubOrg provider entities are accepted
+    - allow: [Component, System, API, Resource, Location, User, Group]
   locations:
     - type: file
       target: ${CATALOG_FILE}
