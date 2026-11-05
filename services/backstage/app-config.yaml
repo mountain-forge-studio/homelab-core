@@ -58,10 +58,11 @@ integrations:
 catalog:
   providers:
     githubOrg:
-      default:
-        id: production
-        orgUrl: https://github.com/mountain-forge-studio
-        schedule:
+      id: production
+      githubUrl: https://github.com
+      orgs:
+        - mountain-forge-studio
+      schedule:
           frequency: { minutes: 60 }
           timeout: { minutes: 15 }
           initialDelay: { seconds: 15 }
