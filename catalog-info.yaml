@@ -40,8 +40,8 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: User
 metadata:
-  name: replace-with-github-login
+  name: mountain-forge-studio
   annotations:
-    github.com/user-id: "REPLACE_WITH_NUMERIC_GITHUB_USER_ID"
+    github.com/user-id: "51460966"
 spec:
   memberOf: [homelab-admins]
