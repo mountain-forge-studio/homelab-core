@@ -12,7 +12,7 @@ COPY --chown=node:node .yarn ./.yarn
 COPY --chown=node:node .yarnrc.yml package.json yarn.lock backstage.json ./
 COPY --chown=node:node packages/app/package.json ./packages/app/package.json
 COPY --chown=node:node packages/backend/package.json ./packages/backend/package.json
-RUN --mount=type=cache,target=/home/node/.yarn/berry/cache,uid=1000,gid=1000 \
+RUN --mount=type=cache,target=/home/node/.yarn/berry,uid=1000,gid=1000 \
     node .yarn/releases/yarn-4.13.0.cjs install --immutable
 COPY --chown=node:node . .
 
@@ -28,7 +28,7 @@ ENV NODE_ENV=production
 COPY --from=build --chown=node:node /app/.yarn ./.yarn
 COPY --from=build --chown=node:node /app/.yarnrc.yml /app/package.json /app/yarn.lock /app/backstage.json ./
 COPY --from=build --chown=node:node /app/packages/backend/dist/skeleton/ ./
-RUN --mount=type=cache,target=/home/node/.yarn/berry/cache,uid=1000,gid=1000 \
+RUN --mount=type=cache,target=/home/node/.yarn/berry,uid=1000,gid=1000 \
     node .yarn/releases/yarn-4.13.0.cjs workspaces focus --all --production
 
 FROM node:24-trixie-slim AS runtime
