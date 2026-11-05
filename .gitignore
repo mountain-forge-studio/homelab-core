@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+*.local.yaml
+*-credentials.yaml
+data/
+postgres-data/
+node_modules/
+dist/
+dist-types/
+coverage/
+logs/
+*.log
+tmp/
+.cache/
+.vscode/
+.DS_Store

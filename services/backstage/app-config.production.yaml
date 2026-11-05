@@ -1,0 +1,4 @@
+# Production settings are shared with app-config.yaml; keep this overlay for
+# the Backstage CLI and the generated backend image entrypoint.
+app:
+  title: Homelab Developer Portal
