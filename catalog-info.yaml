@@ -2,7 +2,8 @@ apiVersion: backstage.io/v1alpha1
 kind: System
 metadata:
   name: homelab-core
-  description: Core services on the bare-metal Services node
+  title: Homelab Core Services
+  description: Core infrastructure, portal control plane, and routing services.
 spec:
   owner: group:default/homelab-admins
 ---
@@ -10,7 +11,10 @@ apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
   name: backstage
-  description: Homelab developer portal deployed with Docker Compose
+  title: Backstage Developer Portal
+  description: Homelab developer portal and service catalog.
+  annotations:
+    github.com/project-slug: mountain-forge-studio/homelab-core
 spec:
   type: website
   lifecycle: production
@@ -23,25 +27,22 @@ apiVersion: backstage.io/v1alpha1
 kind: Resource
 metadata:
   name: backstage-postgres
-  description: Dedicated PostgreSQL database for Backstage
+  title: Backstage PostgreSQL
+  description: Dedicated PostgreSQL 16 database container for Backstage.
 spec:
   type: database
   owner: group:default/homelab-admins
   system: homelab-core
 ---
 apiVersion: backstage.io/v1alpha1
-kind: Group
+kind: Component
 metadata:
-  name: homelab-admins
+  name: caddy-reverse-proxy
+  title: Caddy Ingress Proxy
+  description: Edge reverse proxy providing automatic TLS termination and routing for homelab-core services.
 spec:
-  type: team
-  children: []
----
-apiVersion: backstage.io/v1alpha1
-kind: User
-metadata:
-  name: mountain-forge-studio
-  annotations:
-    github.com/user-id: "51460966"
-spec:
-  memberOf: [homelab-admins]
+  type: service
+  lifecycle: production
+  owner: group:default/homelab-admins
+  system: homelab-core
+  providesApis: []
