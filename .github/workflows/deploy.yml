@@ -19,8 +19,8 @@ jobs:
     environment: services
     timeout-minutes: 45
     env:
-      DEPLOY_DIR: /opt/homelab-core
-      ENV_FILE: /etc/homelab-core/.env
+      DEPLOY_DIR: /home/charlie/containers/homelab-core
+      ENV_FILE: /home/charlie/containers/homelab-core/.env
       BACKSTAGE_IMAGE_TAG: ${{ github.sha }}
     steps:
       - name: Check out the triggering revision
