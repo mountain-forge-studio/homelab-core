@@ -81,3 +81,9 @@ metadata:
 spec:
   type: url
   target: https://github.com/mountain-forge-studio/homelab-core/blob/main/services/backstage/templates/docker-service/template.yaml
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: mountain-forge-studio
+spec: {}
