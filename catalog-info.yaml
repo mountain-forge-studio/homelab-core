@@ -3,7 +3,10 @@ kind: System
 metadata:
   name: homelab-core
   title: Homelab Core Services
-  description: Core infrastructure, portal control plane, and routing services.
+  description: Core infrastructure, developer portal control plane, and ingress routing.
+  tags:
+    - infrastructure
+    - core
 spec:
   owner: group:default/homelab-admins
 ---
@@ -12,9 +15,21 @@ kind: Component
 metadata:
   name: backstage
   title: Backstage Developer Portal
-  description: Homelab developer portal and service catalog.
+  description: Homelab developer portal, service catalog, and scaffolder control plane.
+  tags:
+    - portal
+    - react
+    - nodejs
+  links:
+    - url: https://backstage.mountainforge.studio
+      title: Web UI
+      icon: dashboard
+    - url: https://github.com/mountain-forge-studio/homelab-core
+      title: GitHub Repository
+      icon: github
   annotations:
     github.com/project-slug: mountain-forge-studio/homelab-core
+    backstage.io/source-location: url:https://github.com/mountain-forge-studio/homelab-core/tree/main/services/backstage
 spec:
   type: website
   lifecycle: production
@@ -28,7 +43,10 @@ kind: Resource
 metadata:
   name: backstage-postgres
   title: Backstage PostgreSQL
-  description: Dedicated PostgreSQL 16 database container for Backstage.
+  description: Dedicated PostgreSQL 16 database container for Backstage state and catalog storage.
+  tags:
+    - database
+    - postgres
 spec:
   type: database
   owner: group:default/homelab-admins
@@ -39,10 +57,27 @@ kind: Component
 metadata:
   name: caddy-reverse-proxy
   title: Caddy Ingress Proxy
-  description: Edge reverse proxy providing automatic TLS termination and routing for homelab-core services.
+  description: Edge reverse proxy providing automated TLS termination and reverse proxying to internal containers.
+  tags:
+    - networking
+    - ingress
+    - caddy
+  links:
+    - url: https://backstage.mountainforge.studio
+      title: Edge Ingress Endpoint
+      icon: web
 spec:
   type: service
   lifecycle: production
   owner: group:default/homelab-admins
   system: homelab-core
   providesApis: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Location
+metadata:
+  name: homelab-templates
+  description: Registered Scaffolder templates for spinning up new homelab services.
+spec:
+  type: url
+  target: https://github.com/mountain-forge-studio/homelab-core/blob/main/services/backstage/templates/docker-service/template.yaml

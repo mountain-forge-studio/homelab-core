@@ -1,0 +1,11 @@
+services:
+  ${{ values.serviceName }}:
+    image: ${{ values.image }}
+    container_name: ${{ values.serviceName }}
+    restart: unless-stopped
+    ports:
+      - "${{ values.port }}:${{ values.port }}"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Denver
