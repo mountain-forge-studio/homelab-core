@@ -120,12 +120,11 @@ Register an OAuth App in
   to repositories where you intentionally enable scaffolder actions. It is not
   the runner token or the GitHub Actions `GITHUB_TOKEN`.
 
-Edit [catalog-info.yaml](catalog-info.yaml) and replace the user's name and
-`github.com/user-id` with your login and **immutable numeric GitHub user ID**.
-Retrieve the public ID with `curl -fsSL https://api.github.com/users/YOUR_LOGIN`
-and read its `id` field. Add further User documents only for trusted admins.
-The resolver rejects GitHub users without a matching catalog annotation; there
-is no bypass or guest fallback. Commit catalog edits before triggering deployment.
+Add a `User` document to [catalog-info.yaml](catalog-info.yaml) for each trusted
+admin, with `metadata.name` exactly matching that person's GitHub login. The
+configured `usernameMatchingUserEntityName` resolver looks up the catalog User
+by that name; sign-in fails if no matching User entity is present. Commit catalog
+edits before triggering deployment.
 
 The workflow rejects unchanged `REPLACE_WITH_` placeholders. Secrets are never
 copied from the repository, and the runner's checkout cleanup cannot erase the
