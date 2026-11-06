@@ -126,6 +126,10 @@ configured `usernameMatchingUserEntityName` resolver looks up the catalog User
 by that name; sign-in fails if no matching User entity is present. Commit catalog
 edits before triggering deployment.
 
+Each User must include `spec.memberOf` (use `[]` for no group memberships).
+An empty `spec: {}` fails catalog validation, preventing sign-in even when the
+GitHub login matches.
+
 The workflow rejects unchanged `REPLACE_WITH_` placeholders. Secrets are never
 copied from the repository, and the runner's checkout cleanup cannot erase the
 host environment file. Do not print expanded Compose configuration in Actions:
