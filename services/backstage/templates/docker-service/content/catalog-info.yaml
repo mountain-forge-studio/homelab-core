@@ -1,0 +1,14 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ${{ values.serviceName }}
+  title: ${{ values.serviceName }}
+  description: ${{ values.description }}
+  tags:
+    - docker
+    - container
+spec:
+  type: service
+  lifecycle: experimental
+  owner: ${{ values.owner }}
+  system: homelab-core

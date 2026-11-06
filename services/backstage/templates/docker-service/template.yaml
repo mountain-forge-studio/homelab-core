@@ -1,0 +1,71 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: docker-service-template
+  title: Homelab Docker Service
+  description: Scaffolds a new Docker Compose container service with Backstage catalog tracking.
+  tags:
+    - docker
+    - compose
+    - homelab
+spec:
+  owner: group:default/homelab-admins
+  type: service
+
+  parameters:
+    - title: Service Info
+      required:
+        - serviceName
+        - description
+        - image
+        - port
+      properties:
+        serviceName:
+          title: Service Name
+          type: string
+          description: Lowercase identifier (e.g. adguard, radarr).
+        description:
+          title: Description
+          type: string
+          description: Brief summary of what this container provides.
+        image:
+          title: Docker Image
+          type: string
+          description: Container image tag (e.g. lscr.io/linuxserver/radarr:latest).
+        port:
+          title: Host Port
+          type: integer
+          default: 8080
+          description: Exposed port on the host.
+
+  steps:
+    - id: template
+      name: Render Template Files
+      action: fetch:template
+      input:
+        url: ./content
+        values:
+          serviceName: ${{ parameters.serviceName }}
+          description: ${{ parameters.description }}
+          image: ${{ parameters.image }}
+          port: ${{ parameters.port }}
+          owner: group:default/homelab-admins
+
+    - id: publish
+      name: Publish to GitHub
+      action: publish:github
+      input:
+        repoUrl: github.com?owner=mountain-forge-studio&repo=${{ parameters.serviceName }}
+        repoVisibility: private
+
+    - id: register
+      name: Register in the Catalog
+      action: catalog:register
+      input:
+        repoContentsUrl: ${{ steps['publish'].output.repoContentsUrl }}
+        catalogInfoPath: /catalog-info.yaml
+
+  output:
+    links:
+      - title: Catalog
+        url: "/catalog"

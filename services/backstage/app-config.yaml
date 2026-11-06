@@ -63,20 +63,26 @@ catalog:
       orgs:
         - mountain-forge-studio
       schedule:
-          frequency: { minutes: 60 }
-          timeout: { minutes: 15 }
-          initialDelay: { seconds: 15 }
+        frequency: { minutes: 60 }
+        timeout: { minutes: 15 }
+        initialDelay: { seconds: 15 }
   import:
     entityFilename: catalog-info.yaml
     pullRequestBranchName: backstage-integration
   rules:
     # Allow User and Group globally so githubOrg provider entities are accepted
-    - allow: [Component, System, API, Resource, Location, User, Group]
+    - allow: [Component, System, API, Resource, Location, Template, User, Group]
   locations:
     - type: file
       target: ${CATALOG_FILE}
       rules:
-        - allow: [Component, System, Resource, User, Group]
+        - allow: [Component, System, Resource, Template, User, Group]
+
+scaffolder:
+  defaultAuthor:
+    name: Homelab Automation
+    email: automation@mountainforge.studio
+  defaultCommitMessage: "chore(scaffolder): generate initial service files"
 
 permission:
   enabled: true
